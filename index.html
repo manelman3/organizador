@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Organizador pessoal</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d6fb8" id="metaThemeColor">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Organizador">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Organizador pessoal</h1>
+      <span class="muted" id="headerDate"></span>
+    </div>
+    <div class="tools">
+      <div class="theme-switch" role="group" aria-label="Tema da interface">
+        <button type="button" class="theme-btn" data-theme-set="light" title="Tema claro">Claro</button>
+        <button type="button" class="theme-btn" data-theme-set="gray" title="Tema cinza">Cinza</button>
+        <button type="button" class="theme-btn" data-theme-set="dark" title="Tema escuro">Escuro</button>
+      </div>
+      <button type="button" class="ghost" data-act="dates">Datas especiais</button>
+      <button type="button" class="ghost" data-act="notif">Lembretes</button>
+      <button type="button" class="ghost" id="bExport">Exportar</button>
+      <button type="button" class="ghost" id="bImport">Importar</button>
+      <input type="file" id="fImport" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Seções principais">
+    <button type="button" class="tab" data-tab="diario"><b>Diário</b><small>Tarefas por data</small></button>
+    <button type="button" class="tab" data-tab="rotinas"><b>Rotinas</b><small>Repetições</small></button>
+    <button type="button" class="tab" data-tab="projetos"><b>Projetos</b><small>Pastas e metas</small></button>
+    <button type="button" class="tab" data-tab="diarios"><b>Diários</b><small>Anotações livres</small></button>
+    <button type="button" class="tab" data-tab="academia"><b>Academia</b><small>Treinos e séries</small></button>
+    <button type="button" class="tab" data-tab="dinheiro"><b>Dinheiro</b><small>Controle mensal</small></button>
+  </nav>
+
+  <div class="layout">
+    <aside class="cal">
+      <div class="calhead">
+        <button type="button" data-nav="-12" aria-label="Ano anterior">«</button>
+        <button type="button" data-nav="-1" aria-label="Mês anterior">‹</button>
+        <strong id="calTitle"></strong>
+        <button type="button" data-nav="1" aria-label="Próximo mês">›</button>
+        <button type="button" data-nav="12" aria-label="Próximo ano">»</button>
+      </div>
+      <div class="dow"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="lg pend"></i>Pendente</span>
+        <span><i class="lg late"></i>Atrasado</span>
+        <span><i class="lg done"></i>Concluído</span>
+        <span><i class="lg hol"></i>Feriado</span>
+        <span><i class="lg com"></i>Comemorativa</span>
+        <span><i class="lg proj"></i>Projeto</span>
+      </div>
+      <button type="button" class="ghost wide" data-act="today">Ir para hoje</button>
+    </aside>
+
+    <section class="main">
+      <!-- DIÁRIO -->
+      <div class="pane" id="diario">
+        <div class="dayhead">
+          <div><h2 id="dayTitle"></h2><span id="dayWeek" class="muted"></span></div>
+          <button type="button" class="primary" id="bAdd" data-act="new">Adicionar tarefa</button>
+        </div>
+        <div id="specials" class="chips"></div>
+        <div id="dayProjects" class="chips"></div>
+        <div class="stats">
+          <div><b id="sT">0</b><span>Total</span></div>
+          <div><b id="sD">0</b><span>Concluídas</span></div>
+          <div><b id="sP">0</b><span>Pendentes</span></div>
+          <div><b id="sPct">0%</b><span>Progresso</span></div>
+          <div class="bar"><i id="sBar"></i></div>
+        </div>
+        <ul class="list" id="list"></ul>
+        <h3>Próximas atividades</h3>
+        <ul class="next" id="next"></ul>
+      </div>
+
+      <!-- ROTINAS -->
+      <div class="pane" id="rotinas" hidden>
+        <div class="dayhead">
+          <div><h2>Rotinas</h2><span class="muted">Tarefas que se repetem automaticamente</span></div>
+          <button type="button" class="primary" data-act="newrec">+ Nova rotina</button>
+        </div>
+        <ul class="list" id="rList"></ul>
+      </div>
+
+      <!-- PROJETOS (SISTEMA DE PASTAS E CHECKLISTS) -->
+      <div class="pane" id="projetos" hidden></div>
+
+      <!-- DIÁRIOS -->
+      <div class="pane" id="diarios" hidden>
+        <div class="dayhead">
+          <div><h2>Diários</h2><span class="muted">Anotações sem limite de tamanho</span></div>
+          <button type="button" class="primary" data-act="newnote">+ Nova anotação</button>
+        </div>
+        <input type="search" id="nSearch" placeholder="Buscar nas anotações…" aria-label="Buscar nas anotações">
+        <ul class="list" id="nList"></ul>
+      </div>
+
+      <!-- ACADEMIA (SISTEMA DE GRUPOS, TREINOS E SÉRIES) -->
+      <div class="pane" id="academia" hidden></div>
+
+      <!-- DINHEIRO (CONTROLE FINANCEIRO MENSAL) -->
+      <div class="pane" id="dinheiro" hidden></div>
+    </section>
+  </div>
+</main>
+
+<!-- MODAL: TAREFA / ROTINA -->
+<dialog id="dTask"><form id="fTask">
+  <h2 id="tTitle">Nova tarefa</h2>
+  <label>Nome<input name="ttl" required maxlength="80"></label>
+  <label>Descrição (opcional)<textarea name="dsc" rows="2"></textarea></label>
+  <div class="two">
+    <label><span id="lDt">Data</span><input type="date" name="dt" required></label>
+    <label id="rEnd">Repetir até o dia (opcional)<input type="date" name="en"></label>
+  </div>
+  <label>Frequência
+    <select name="fq">
+      <option value="once">Uma única vez</option>
+      <option value="daily">Diariamente</option>
+      <option value="dow">Dias específicos da semana</option>
+      <option value="weekly">Semanalmente</option>
+      <option value="biweekly">Quinzenalmente (15 dias)</option>
+      <option value="monthly">Mensalmente</option>
+      <option value="months">A cada alguns meses</option>
+      <option value="yearly">Anualmente</option>
+      <option value="workdays">Dias úteis (seg a sex)</option>
+      <option value="weekend">Finais de semana</option>
+      <option value="custom">Personalizada</option>
+    </select>
+  </label>
+  <div class="two">
+    <label>Horário de início (opcional)<input type="time" name="tmStart"></label>
+    <label>Horário de término (opcional)<input type="time" name="tmEnd"></label>
+  </div>
+  <label>Horário do alarme / despertador (opcional)<input type="time" name="tmAlarm"></label>
+  <fieldset id="rDow" class="dows"><legend>Dias da semana</legend>
+    <label><input type="checkbox" class="dw" value="1">Seg</label>
+    <label><input type="checkbox" class="dw" value="2">Ter</label>
+    <label><input type="checkbox" class="dw" value="3">Qua</label>
+    <label><input type="checkbox" class="dw" value="4">Qui</label>
+    <label><input type="checkbox" class="dw" value="5">Sex</label>
+    <label><input type="checkbox" class="dw" value="6">Sáb</label>
+    <label><input type="checkbox" class="dw" value="0">Dom</label>
+  </fieldset>
+  <div class="two" id="rInt">
+    <label>A cada<input type="number" name="iv" min="1" value="1"></label>
+    <label id="rUn">Unidade<select name="un"><option value="days">dia(s)</option><option value="weeks">semana(s)</option><option value="months">mês(es)</option></select></label>
+  </div>
+  <div class="two">
+    <label>Categoria<select name="ct" class="cat"></select></label>
+    <label>Prioridade<select name="pr"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></label>
+  </div>
+  <label>Cor de identificação
+    <select name="cl" class="color-select"></select>
+  </label>
+  <label class="inline"><input type="checkbox" name="nt">Avisar no lembrete</label>
+  <label class="inline" id="rAct"><input type="checkbox" name="ac" checked>Recorrência ativa</label>
+  <div class="btns">
+    <button type="button" class="ghost" data-close>Cancelar</button>
+    <button type="submit" class="primary">Salvar</button>
+  </div>
+</form></dialog>
+
+<!-- MODAL: PROJETO -->
+<dialog id="dProject"><form id="fProject">
+  <h2 id="projModalTitle">Novo projeto</h2>
+  <label>Nome do projeto<input name="name" required maxlength="80" placeholder="Ex: Lançamento do site"></label>
+  <label>Descrição (opcional)<textarea name="desc" rows="2" maxlength="240" placeholder="Objetivo geral do projeto…"></textarea></label>
+  <div class="two">
+    <label>Data de início<input type="date" name="start" required></label>
+    <label>Data limite (opcional)<input type="date" name="due"></label>
+  </div>
+  <label>Cor de identificação
+    <select name="color" class="color-select-req"></select>
+  </label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelProject" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: SUBPASTA DE PROJETO -->
+<dialog id="dProjFolder"><form id="fProjFolder">
+  <h2 id="pfModalTitle">Nova pasta</h2>
+  <label>Nome da pasta<input name="name" required maxlength="80" placeholder="Ex: Planejamento, Design, Revisão…"></label>
+  <label>Descrição (opcional)<textarea name="desc" rows="2" maxlength="200"></textarea></label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelProjFolder" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: ITEM DE PROJETO -->
+<dialog id="dProjItem"><form id="fProjItem">
+  <h2 id="piModalTitle">Novo item</h2>
+  <label>Nome do item<input name="name" required maxlength="100" placeholder="Ex: Revisar requisitos"></label>
+  <label>Descrição (opcional)<textarea name="desc" rows="2" maxlength="240"></textarea></label>
+  <label>Data limite (opcional)<input type="date" name="due"></label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelProjItem" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: ACADEMIA — GRUPO -->
+<dialog id="dGymGroup"><form id="fGymGroup">
+  <h2 id="ggModalTitle">Novo grupo</h2>
+  <label>Nome do grupo<input name="name" required maxlength="60" placeholder="Ex: Hipertrofia ABCDE"></label>
+  <label>Descrição (opcional)<textarea name="desc" rows="2" maxlength="200" placeholder="Objetivo ou foco do ciclo…"></textarea></label>
+  <label>Quantidade de treinos por semana (1 a 7)
+    <select name="weeklyGoal">
+      <option value="1">1 treino por semana</option>
+      <option value="2">2 treinos por semana</option>
+      <option value="3">3 treinos por semana</option>
+      <option value="4">4 treinos por semana</option>
+      <option value="5" selected>5 treinos por semana</option>
+      <option value="6">6 treinos por semana</option>
+      <option value="7">7 treinos por semana</option>
+    </select>
+  </label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelGymGroup" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: ACADEMIA — TREINO -->
+<dialog id="dGymWorkout"><form id="fGymWorkout">
+  <h2 id="gwModalTitle">Novo treino</h2>
+  <label>Nome do treino<input name="name" required maxlength="60" placeholder="Ex: Treino A — Peito e Tríceps"></label>
+  <label>Descrição (opcional)<textarea name="desc" rows="2" maxlength="200" placeholder="Observações gerais do treino…"></textarea></label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelGymWorkout" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: ACADEMIA — EXERCÍCIO -->
+<dialog id="dGymExercise"><form id="fGymExercise">
+  <h2 id="geModalTitle">Novo exercício</h2>
+  <label>Nome do exercício<input name="name" required maxlength="70" placeholder="Ex: Supino reto com barra"></label>
+  <div class="two">
+    <label>Quantidade de séries<input type="number" name="sets" min="1" max="20" value="4" required></label>
+    <label>Horário (opcional)<input type="time" name="time"></label>
+  </div>
+  <label>Descrição ou observações (opcional)<textarea name="notes" rows="2" maxlength="250" placeholder="Carga, intervalo, cadência…"></textarea></label>
+  <label>Link de vídeo (opcional)<input type="url" name="videoUrl" maxlength="350" placeholder="https://..."></label>
+  <div class="field-block">
+    <span class="field-lbl">Foto (opcional)</span>
+    <div class="photo-preview" id="gePhotoPreviewWrap" hidden>
+      <img id="gePhotoPreview" alt="Pré-visualização do exercício">
+      <button type="button" class="photo-rm" id="gePhotoRemoveBtn" aria-label="Remover foto">×</button>
+    </div>
+    <button type="button" class="ghost wide" id="gePhotoUploadBtn">Adicionar foto</button>
+    <input type="file" id="gePhotoInput" accept="image/*" hidden>
+  </div>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelGymExercise" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: DINHEIRO — MOVIMENTAÇÃO -->
+<dialog id="dMoneyTx"><form id="fMoneyTx">
+  <h2 id="mtModalTitle">Nova movimentação</h2>
+  <div class="two">
+    <label>Tipo
+      <select name="type" id="mtType">
+        <option value="in">Entrada (+)</option>
+        <option value="out">Saída (−)</option>
+      </select>
+    </label>
+    <label>Valor (R$)<input type="text" name="amount" id="mtAmount" inputmode="decimal" required placeholder="0,00"></label>
+  </div>
+  <label>Nome ou descrição<input name="title" required maxlength="90" placeholder="Ex: Supermercado, Salário…"></label>
+  <div class="two">
+    <label>Data<input type="date" name="date" required></label>
+    <label>Categoria<select name="category" id="mtCategory" required></select></label>
+  </div>
+  <label>Forma de pagamento
+    <select name="payment" id="mtPayment" required></select>
+  </label>
+  <label>Observações (opcional)<textarea name="notes" rows="2" maxlength="240"></textarea></label>
+  <div class="btns">
+    <button type="button" class="danger-ghost" id="bDelMoneyTx" hidden>Excluir</button>
+    <div class="btns-right">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </div>
+</form></dialog>
+
+<!-- MODAL: DINHEIRO — GERENCIAR CATEGORIAS -->
+<dialog id="dMoneyCats">
+  <h2>Categorias financeiras</h2>
+  <p class="muted">Adicione, renomeie ou exclua categorias de entradas e saídas.</p>
+  <div class="two" style="margin:12px 0">
+    <button type="button" class="ghost" id="mcTabOut">Saídas</button>
+    <button type="button" class="ghost" id="mcTabIn">Entradas</button>
+  </div>
+  <ul class="list small" id="mcList"></ul>
+  <form id="fMoneyCat" style="margin-top:12px">
+    <div class="two">
+      <input name="name" required maxlength="40" placeholder="Nova categoria…">
+      <button type="submit" class="primary">Adicionar</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="ghost" data-close>Fechar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: DIÁRIO / ANOTAÇÃO -->
+<dialog id="dNote" class="big"><form id="fNote">
+  <h2 id="nTitle">Nova anotação</h2>
+  <label>Título (opcional)<input name="ttl" maxlength="120"></label>
+  <label>Data<input type="date" name="dt" required></label>
+  <label>Anotação<textarea name="txt" id="nTxt" rows="14" placeholder="Escreva à vontade, não há limite de caracteres."></textarea></label>
+  <span class="muted" id="nCount">0 caracteres · 0 palavras</span>
+  <div class="btns"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit" class="primary">Salvar</button></div>
+</form></dialog>
+
+<!-- MODAL: DATAS ESPECIAIS -->
+<dialog id="dDates">
+  <h2>Datas especiais</h2>
+  <p class="muted">Feriados nacionais e datas comemorativas do Brasil já aparecem no calendário. Adicione as suas aqui.</p>
+  <ul class="list small" id="cList"></ul>
+  <form id="fCustom">
+    <label>Nome<input name="nm" required maxlength="60"></label>
+    <div class="two">
+      <label>Data<input type="date" name="dt" required></label>
+      <label class="inline"><input type="checkbox" name="yr" checked>Repetir todo ano</label>
+    </div>
+    <div class="btns"><button type="button" class="ghost" data-close>Fechar</button><button type="submit" class="primary">Adicionar</button></div>
+  </form>
+</dialog>
+
+<!-- MODAL: LEMBRETES E ATALHO DE ALARME (iOS SHORTCUTS) -->
+<dialog id="dNotif">
+  <form id="fNotif" method="dialog">
+    <h2>Lembretes e Alarme</h2>
+    <p class="muted" id="nStatus"></p>
+    <label class="inline"><input type="checkbox" name="on">Avisar das tarefas do dia</label>
+    <div class="two">
+      <label>Horário padrão do aviso<input type="time" name="tm" value="08:00" required></label>
+      <label>Nome do Atalho (iOS)<input type="text" name="scName" value="Criar alarme" maxlength="60" placeholder="Ex: Criar alarme"></label>
+    </div>
+    <p class="muted">Quando você define um <b>Horário do alarme</b> na tarefa ou rotina, ela exibe o botão <b>Alarme</b> para acionar <code>shortcuts://run-shortcut</code> com esse horário e o nome da tarefa. O <b>Lembrete</b> apenas envia o aviso de notificação.</p>
+    <div class="btns">
+      <button type="button" class="ghost" id="bTestShortcut">Testar Atalho</button>
+      <button type="button" class="ghost" id="bTestNotif">Testar aviso</button>
+      <button type="button" class="ghost" data-close>Fechar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: CONFIRMAÇÃO -->
+<dialog id="dConfirm">
+  <div class="confirm-box">
+    <h2 id="confirmTitle">Confirmar ação</h2>
+    <p class="muted" id="confirmMsg">Tem certeza?</p>
+    <div class="btns">
+      <button type="button" class="ghost" id="confirmCancel">Cancelar</button>
+      <button type="button" class="danger" id="confirmOk">Excluir</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="lightbox" hidden>
+  <img id="lightboxImg" alt="Visualização ampliada">
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
